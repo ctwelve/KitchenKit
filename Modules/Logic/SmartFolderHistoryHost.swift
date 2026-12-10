@@ -126,11 +126,11 @@ final class SmartFolderHistoryHost: MainActorHistoryOperationHandler {
         let retained = try service.repository.operations(for: command.id, in: scope.kitchenID)
         let stamp = SmartFolderOperation.History(group: request.group, timeline: context.token.generation,
                                                  forward: true, member: member, anchor: id)
-        guard let (operation, before) = try service.prepare(command, id: id, history: stamp, retained: retained)
+        guard let change = try service.prepare(command, id: id, history: stamp, retained: retained)
         else { return .rejected }
         let effect = Effect(folderID: command.id, group: stamp.group, anchor: id,
-                            before: before, after: operation.choices, forward: true)
-        return try deliver(operation: operation, effect: effect, member: member, token: token)
+                            before: change.before, after: change.operation.choices, forward: true)
+        return try deliver(operation: change.operation, effect: effect, member: member, token: token)
       }
     } catch SmartFolderError.stale { return .rejected } catch { return .unresolved }
   }

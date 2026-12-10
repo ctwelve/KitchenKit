@@ -61,22 +61,33 @@ public final class SmartFolders {
       guard existing == retry else { throw SmartFolderError.operationCollision }
       return true
     }
-    guard let (operation, _) = try prepare(command, id: operationID, history: nil, retained: values) else {
+    guard let change = try prepare(command, id: operationID, history: nil, retained: values) else {
       return false
     }
-    try repository.append(operation, in: kitchenID)
+    try repository.append(change.operation, in: kitchenID)
     return true
   }
 
+  /// Keep the operation and the exact projection it supersedes together through delivery.
+  struct PreparedChange {
+    let operation: SmartFolderOperation
+    let prior: SmartFolder
+
+    var before: [SmartFolderOperation.Choice] {
+      if prior.frontier.isEmpty { return [.deleted] }
+      return prior.variants
+    }
+  }
+
   func prepare(_ command: SmartFolderCommand, id: SmartFolderOperation.ID, history: SmartFolderOperation.History?,
-               retained: [SmartFolderOperation]) throws -> (SmartFolderOperation, [SmartFolderOperation.Choice])? {
+               retained: [SmartFolderOperation]) throws -> PreparedChange? {
     let projection = try SmartFolderEvidence(id: command.id, operations: retained)
     let folder = projection.folder
     guard !folder.evidenceIncomplete, command.frontier == folder.frontier,
           (command.action == .create) == retained.isEmpty else { throw SmartFolderError.stale }
     guard folder.variants != [command.choice], folder.variants != [.deleted] else { return nil }
-    return (SmartFolderOperation(id: id, folderID: command.id, parents: command.frontier,
-                                 choices: [command.choice], history: history),
-            retained.isEmpty ? [.deleted] : folder.variants)
+    let operation = SmartFolderOperation(id: id, folderID: command.id, parents: command.frontier,
+                                         choices: [command.choice], history: history)
+    return PreparedChange(operation: operation, prior: folder)
   }
 }

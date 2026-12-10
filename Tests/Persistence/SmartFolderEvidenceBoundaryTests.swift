@@ -10,6 +10,28 @@ import Testing
 
 @MainActor
 struct SmartFolderEvidenceBoundaryTests {
+  @Test func smartFolderHistoryEffectsKeepTheirExistingWireFormat() throws {
+    struct PreviousEffect: Codable {
+      let folderID: SmartFolder.ID
+      let group: UUID
+      let anchor: SmartFolderOperation.ID
+      let before: [SmartFolderOperation.Choice]
+      let after: [SmartFolderOperation.Choice]
+      var forward: Bool
+    }
+    let definition = try makeFixture().definition
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    let old = PreviousEffect(folderID: .init(), group: UUID(), anchor: .init(),
+                             before: [.deleted], after: [.definition(definition)], forward: true)
+    let previous = try encoder.encode(old)
+    let effect = try JSONDecoder().decode(SmartFolderHistoryEffect.self, from: previous)
+    #expect(try encoder.encode(effect) == previous)
+    let inverse = try JSONDecoder().decode(PreviousEffect.self, from: encoder.encode(effect.direction(false)))
+    #expect(!inverse.forward && effect.forward)
+    #expect(inverse.before == old.before && inverse.after == old.after)
+  }
+
   @Test func retryCoalescesAnExactOperationAndRejectsIdentityReuse() throws {
     let fixture = try makeFixture()
     let operationID = SmartFolderOperation.ID()
