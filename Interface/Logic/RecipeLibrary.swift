@@ -107,9 +107,15 @@ public struct RecipeLibrary {
     )
   }
 
-  /// Re-reads the selected visible Revision before releasing content to a host export.
-  /// The host must also admit the current owner. Stale or cross-Kitchen selections fail closed.
-  public func recipeForExport(id: Recipe.ID, revisionID: RecipeRevision.ID) throws -> RecipeRevision {
+  /// Checks the host-admitted owner against durable Kitchen ownership and re-reads the visible Revision.
+  /// Recheck both after any asynchronous preparation and before releasing exported content.
+  public func recipeForExport(
+    id: Recipe.ID, revisionID: RecipeRevision.ID, ownerID: KitchenOwner.ID
+  ) throws -> RecipeRevision {
+    guard !ownerID.rawValue.isEmpty, let kitchen = try repository.kitchen(id: kitchenID),
+          kitchen.id == kitchenID, kitchen.ownerID == ownerID else {
+      throw CocoaError(.fileReadNoPermission)
+    }
     guard let current = try repository.recipe(id: id), current.recipe.kitchenID == kitchenID,
           current.id == id, current.revision.recipeID == id, current.revision.id == revisionID else {
       throw RecipeDispositionError.unavailable

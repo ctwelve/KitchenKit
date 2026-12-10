@@ -27,15 +27,36 @@ final class RecipeLibraryAuthorityReadTests: XCTestCase {
   func testExportRequiresTheExactVisibleSelectionInThisKitchen() throws {
     let fixture = try Fixture()
     let initial = try fixture.library.create(from: RecipeDraft(title: "Crème brûlée"))
-    let other = RecipeLibrary(kitchenID: .init(), repository: fixture.writer,
-      samples: UnavailableLibrarySamples(), importer: StubRecipeImporter(),
-      sampleFolderName: "Samples", sampleTagName: "samples")
-    XCTAssertThrowsError(try other.recipeForExport(id: initial.id, revisionID: initial.revision.id))
-    XCTAssertEqual(try fixture.library.recipeForExport(id: initial.id, revisionID: initial.revision.id), initial.revision)
+    let owner = KitchenOwner.ID(rawValue: "admitted-owner")
+    func export(_ recipe: StoredRecipe) throws -> RecipeRevision {
+      try fixture.library.recipeForExport(id: recipe.id, revisionID: recipe.revision.id, ownerID: owner)
+    }
+    XCTAssertThrowsError(try export(initial), "No owner has been recorded yet.")
+    try fixture.writer.save(Kitchen(id: fixture.kitchen.id, ownerID: owner, name: "Home"))
+    let otherKitchen = Kitchen(ownerID: owner, name: "Cabin")
+    try fixture.writer.save(otherKitchen)
+    let other = RecipeLibrary(kitchenID: otherKitchen.id, repository: fixture.writer,
+      samples: UnavailableLibrarySamples(), sampleFolderName: "Samples", sampleTagName: "samples")
+    XCTAssertThrowsError(try other.recipeForExport(id: initial.id, revisionID: initial.revision.id, ownerID: owner))
+    XCTAssertEqual(try export(initial), initial.revision)
     let updated = try fixture.editor.revise(recipeID: initial.id, from: RecipeDraft(title: "Flan"))
-    XCTAssertThrowsError(try fixture.library.recipeForExport(id: initial.id, revisionID: initial.revision.id))
+    XCTAssertThrowsError(try export(initial))
     try fixture.library.delete(fixture.library.prepareDeletion(of: updated.id))
-    XCTAssertThrowsError(try fixture.library.recipeForExport(id: updated.id, revisionID: updated.revision.id))
+    XCTAssertThrowsError(try export(updated))
+  }
+
+  func testExportRechecksDurableOwnershipAfterASiblingWrite() throws {
+    let fixture = try Fixture()
+    let recipe = try fixture.library.create(from: RecipeDraft(title: "Toast"))
+    let first = KitchenOwner.ID(rawValue: "first")
+    let second = KitchenOwner.ID(rawValue: "second")
+    func export() throws -> RecipeRevision {
+      try fixture.library.recipeForExport(id: recipe.id, revisionID: recipe.revision.id, ownerID: first)
+    }
+    try fixture.writer.save(Kitchen(id: fixture.kitchen.id, ownerID: first, name: "Home"))
+    XCTAssertEqual(try export(), recipe.revision)
+    try fixture.writer.save(Kitchen(id: fixture.kitchen.id, ownerID: second, name: "Home"))
+    XCTAssertThrowsError(try export())
   }
 
   func testSaveDeleteAndRestoreRefreshAnExistingLibraryAfterSiblingWrites() throws {
