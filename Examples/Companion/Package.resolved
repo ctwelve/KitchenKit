@@ -1,0 +1,42 @@
+{
+  "originHash" : "888b15e4980b0b6e72deb5c856f60d99844a7e214aaa60f448bf78a535f7a2ad",
+  "pins" : [
+    {
+      "identity" : "swift-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-algorithms",
+      "state" : {
+        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+        "version" : "1.2.1"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections",
+      "state" : {
+        "revision" : "a66de878e87ef5a3d5d390e0f6d9002aa5541a43",
+        "version" : "1.7.0"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics.git",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "undokit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Folio-Suite/UndoKit",
+      "state" : {
+        "revision" : "9d04950fb314846e701890ac3095d28056820918",
+        "version" : "0.2.2"
+      }
+    }
+  ],
+  "version" : 3
+}

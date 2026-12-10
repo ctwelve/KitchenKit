@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" sourceLanguage="Swift" userDefinedModelVersionIdentifier="KitchenMemoryV1">
+    <entity name="OrganizationActionRecord" representedClassName="OrganizationActionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="namespace" attributeType="String" defaultValueString=""/>
+        <attribute name="authoredAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-978307200"/>
+        <attribute name="formatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="1"/>
+        <attribute name="payloadData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="payloadDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="OrganizationCheckpointRecord" representedClassName="OrganizationCheckpointRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="namespace" attributeType="String" defaultValueString=""/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-978307200"/>
+        <attribute name="antiResurrectionUntil" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-978307200"/>
+        <attribute name="formatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="1"/>
+        <attribute name="checkpointData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="checkpointDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="KitchenRecord" representedClassName="KitchenRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="KitchenOwnershipRecord" representedClassName="KitchenOwnershipRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="ownerID" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="RecipeRecord" representedClassName="RecipeRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="currentRevisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="RecipeDeletionRecord" representedClassName="RecipeDeletionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="deletedAt" attributeType="Date" optional="YES" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="RecipeDeletionResolutionRecord" representedClassName="RecipeDeletionResolutionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="deletionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="restoredAt" attributeType="Date" optional="YES" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="RecipeRevisionRecord" representedClassName="RecipeRevisionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionNumber" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="summary" attributeType="String" optional="YES"/>
+        <attribute name="authorName" attributeType="String" optional="YES"/>
+        <attribute name="contentLanguage" attributeType="String" optional="YES"/>
+        <attribute name="sourceData" attributeType="Binary" optional="YES"/>
+        <attribute name="claimsData" attributeType="Binary" optional="YES"/>
+        <attribute name="componentsData" attributeType="Binary" optional="YES"/>
+        <attribute name="componentMergeSourcesData" attributeType="Binary" optional="YES"/>
+        <attribute name="yieldData" attributeType="Binary" optional="YES"/>
+        <attribute name="prepSeconds" attributeType="Integer 64" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="cookSeconds" attributeType="Integer 64" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="totalSeconds" attributeType="Integer 64" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="cuisinesData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="categoriesData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="keywordsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="RecipeMediaRecord" representedClassName="RecipeMediaRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sortIndex" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="role" attributeType="String" defaultValueString=""/>
+        <attribute name="assetName" attributeType="String" defaultValueString=""/>
+        <attribute name="mediaAccessibilityLabel" elementID="accessibilityLabel" attributeType="String" optional="YES"/>
+    </entity>
+    <entity name="EquipmentRecord" representedClassName="EquipmentRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sortIndex" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="originalText" attributeType="String" defaultValueString=""/>
+        <attribute name="quantityData" attributeType="Binary" optional="YES"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="isOptional" attributeType="Boolean" usesScalarValueType="YES" defaultValueString="NO"/>
+    </entity>
+    <entity name="IngredientSectionRecord" representedClassName="IngredientSectionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sortIndex" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="title" attributeType="String" optional="YES"/>
+    </entity>
+    <entity name="RecipeIngredientRecord" representedClassName="RecipeIngredientRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sectionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sortIndex" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="originalText" attributeType="String" defaultValueString=""/>
+        <attribute name="presentationMode" attributeType="String" defaultValueString=""/>
+        <attribute name="customDisplayText" attributeType="String" optional="YES"/>
+        <attribute name="quantityData" attributeType="Binary" optional="YES"/>
+        <attribute name="unitText" attributeType="String" optional="YES"/>
+        <attribute name="packageData" attributeType="Binary" optional="YES"/>
+        <attribute name="ingredientText" attributeType="String" optional="YES"/>
+        <attribute name="preparation" attributeType="String" optional="YES"/>
+        <attribute name="note" attributeType="String" optional="YES"/>
+        <attribute name="isOptional" attributeType="Boolean" usesScalarValueType="YES" defaultValueString="NO"/>
+        <attribute name="scalingBehavior" attributeType="String" defaultValueString=""/>
+        <attribute name="parseState" attributeType="String" defaultValueString=""/>
+        <attribute name="alternativeData" attributeType="Binary" optional="YES"/>
+    </entity>
+    <entity name="InstructionSectionRecord" representedClassName="InstructionSectionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sortIndex" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="title" attributeType="String" optional="YES"/>
+    </entity>
+    <entity name="InstructionStepRecord" representedClassName="InstructionStepRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sectionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sortIndex" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="0"/>
+        <attribute name="name" attributeType="String" optional="YES"/>
+        <attribute name="text" attributeType="String" defaultValueString=""/>
+        <attribute name="durationSeconds" attributeType="Integer 64" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="temperatureData" attributeType="Binary" optional="YES"/>
+    </entity>
+    <entity name="PlannedCookEvidenceRecord" representedClassName="PlannedCookEvidenceRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="planID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="formatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="1"/>
+        <attribute name="payloadData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="payloadDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="RecipeSaveRecord" representedClassName="RecipeSaveRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="savedAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="ancestryFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="parentRevisionIDsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="payloadManifestFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="payloadManifestData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="revisionFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="revisionDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="RecipeSelectionRecord" representedClassName="RecipeSelectionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="selectedRevisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="selectedAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="frontierFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="observedSelectionIDsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="RecipePruneRecord" representedClassName="RecipePruneRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="prunedAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="antiResurrectionUntil" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="frontierFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="frontierData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="frontierDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="RecipeImagePayloadRecord" representedClassName="RecipeImagePayloadRecord" syncable="YES">
+        <attribute name="revisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="mediaID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="imageData" attributeType="Binary" optional="YES" allowsExternalBinaryDataStorage="YES"/>
+    </entity>
+    <entity name="CookingSessionRecord" representedClassName="CookingSessionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="recipeRevisionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="startedAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="snapshotFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="snapshotData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="snapshotDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sourceSessionID" attributeType="UUID" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="sourceClosureID" attributeType="UUID" optional="YES" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="SessionFactRecord" representedClassName="SessionFactRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sessionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kind" attributeType="String" defaultValueString=""/>
+        <attribute name="targetSnapshotElementID" attributeType="UUID" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="authoredAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="causalHeadsFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="causalHeadsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="payloadFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="payloadData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="payloadDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="SessionClosureRecord" representedClassName="SessionClosureRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sessionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="finishedAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="causalHeadsFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="causalHeadsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="snapshotFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="snapshotDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="projectionFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="projectionDigest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="outcomeFormatVersion" attributeType="Integer 64" optional="YES" usesScalarValueType="NO"/>
+        <attribute name="outcomeData" attributeType="Binary" optional="YES"/>
+    </entity>
+    <entity name="SessionDeletionRecord" representedClassName="SessionDeletionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sessionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="deletedAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="sessionHeadsFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="sessionHeadsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="dispositionHeadsFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="dispositionHeadsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="SessionDeletionResolutionRecord" representedClassName="SessionDeletionResolutionRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="deletionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sessionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="restoredAt" attributeType="Date" usesScalarValueType="NO" defaultDateTimeInterval="-63114076800"/>
+        <attribute name="dispositionHeadsFormatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="-1"/>
+        <attribute name="dispositionHeadsData" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+    <entity name="SessionPhotoPayloadRecord" representedClassName="SessionPhotoPayloadRecord" syncable="YES">
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="sessionID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="photoID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="digest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="jpeg" attributeType="Binary" optional="YES" allowsExternalBinaryDataStorage="YES"/>
+    </entity>
+    <entity name="SmartFolderEvidenceRecord" representedClassName="SmartFolderEvidenceRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="folderID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="kitchenID" attributeType="UUID" usesScalarValueType="NO">
+            <userInfo>
+                <entry key="placeholder" value="zeroUUID"/>
+            </userInfo>
+        </attribute>
+        <attribute name="formatVersion" attributeType="Integer 64" usesScalarValueType="YES" defaultValueString="1"/>
+        <attribute name="payload" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+        <attribute name="digest" attributeType="Binary">
+            <userInfo>
+                <entry key="placeholder" value="emptyData"/>
+            </userInfo>
+        </attribute>
+    </entity>
+</model>
