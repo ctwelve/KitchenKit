@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 struct SmartFolderHistoryDeliveryTests {
   @Test func acceptedAndReplayedDeliveryUsesOneOperationEvenAfterRelaunch() async throws {
-    let fixture = try makeFixture()
+    let fixture = try Fixture()
     defer { fixture.removeFiles() }
     let history = fixture.history()
     try await history.open(scope: fixture.scope, historyURL: fixture.historyURL)
@@ -49,7 +49,7 @@ struct SmartFolderHistoryDeliveryTests {
   }
 
   @Test func interruptedReceiptIsOwnedByTheCorrectFamilyAndUnknownLookupNeverReappliesACommand() async throws {
-    let fixture = try makeFixture()
+    let fixture = try Fixture()
     defer { fixture.removeFiles() }
     let host = fixture.host()
     _ = try host.operation()
@@ -82,7 +82,7 @@ struct SmartFolderHistoryDeliveryTests {
   }
 
   @Test func committedOperationReconstructsExactUndoAfterTheLocalSidecarIsLost() async throws {
-    let fixture = try makeFixture()
+    let fixture = try Fixture()
     defer { fixture.removeFiles() }
     let host = fixture.host()
     let create = SmartFolderHistoryRequest(group: UUID(), command: .create(fixture.id, fixture.definition))
@@ -130,7 +130,7 @@ struct SmartFolderHistoryDeliveryTests {
   }
 
   @Test func unsafeSubmissionsAndMismatchedReceiptsNeverWriteAnUnrelatedFolder() async throws {
-    let fixture = try makeFixture()
+    let fixture = try Fixture()
     defer { fixture.removeFiles() }
     let host = fixture.host()
     let command = SmartFolderHistoryRequest(group: UUID(), command: .create(fixture.id, fixture.definition))
@@ -183,7 +183,7 @@ struct SmartFolderHistoryDeliveryTests {
   }
 
   @Test func aCommittedReceiptWhoseCausalAnchorHasNotArrivedRemainsUnresolved() async throws {
-    let fixture = try makeFixture()
+    let fixture = try Fixture()
     defer { fixture.removeFiles() }
     let token = fixture.token(1)
     let operationID = SmartFolderOperation.ID(rawValue: OrganizationHistoryToken(token).receiptID)
@@ -210,7 +210,7 @@ struct SmartFolderHistoryDeliveryTests {
   }
 
   @Test func anUnreadableOrConflictingReceiptIsNeverPassedToAnotherHistoryFamily() async throws {
-    let fixture = try makeFixture()
+    let fixture = try Fixture()
     defer { fixture.removeFiles() }
     let host = fixture.host()
     let token = fixture.token(1)
@@ -281,21 +281,8 @@ final class SmartFolderOwnerAdmissionTests: XCTestCase {
 }
 
 extension SmartFolderHistoryDeliveryTests {
-  private func makeFixture() throws -> Fixture {
-    let container = try KitchenMemorySchema.makeContainer(inMemory: true)
-    let kitchen = Kitchen(name: "Kitchen")
-    try CoreDataRecipeRepository(modelContainer: container).save(kitchen)
-    let store = CoreDataSmartFolderRepository(modelContainer: container)
-    let service = SmartFolders(kitchenID: kitchen.id, repository: store)
-    let scope = RecipeOrganizationHistoryScope(ownerID: KitchenOwner.ID(rawValue: "local:test"), storeID: "memory",
-                                               kitchenID: kitchen.id, logicalSceneID: UUID())
-    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-    let query = SmartFolderQuery(locale: Locale(identifier: "en_US"))
-    return Fixture(container: container, repository: store, service: service, scope: scope, directory: directory,
-                   definition: try SmartFolderDefinition(name: "Dinner", query: query))
-  }
-
-  private struct Fixture {
+  @MainActor
+  private final class Fixture {
     let container: NSPersistentContainer
     let repository: CoreDataSmartFolderRepository
     let service: SmartFolders
@@ -305,6 +292,20 @@ extension SmartFolderHistoryDeliveryTests {
     let id = SmartFolder.ID()
     let generation = UUID()
 
+    init() throws {
+      container = try KitchenMemorySchema.makeContainer(inMemory: true)
+      let kitchen = Kitchen(name: "Kitchen")
+      try CoreDataRecipeRepository(modelContainer: container).save(kitchen)
+      repository = CoreDataSmartFolderRepository(modelContainer: container)
+      service = SmartFolders(kitchenID: kitchen.id, repository: repository)
+      scope = RecipeOrganizationHistoryScope(
+        ownerID: KitchenOwner.ID(rawValue: "local:test"), storeID: "memory",
+        kitchenID: kitchen.id, logicalSceneID: UUID())
+      directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+      let query = SmartFolderQuery(locale: Locale(identifier: "en_US"))
+      definition = try SmartFolderDefinition(name: "Dinner", query: query)
+    }
+
     var kitchenID: Kitchen.ID { scope.kitchenID }
     var historyURL: URL { directory.appending(path: "History.sqlite") }
     var sidecarURL: URL { historyURL.appendingPathExtension("smart-folder-pending.json") }
@@ -313,15 +314,15 @@ extension SmartFolderHistoryDeliveryTests {
       .init(scope: replacement ?? scope.identity, generation: generation, sequence: sequence, command: UUID())
     }
 
-    @MainActor func host() -> SmartFolderHistoryHost {
+    func host() -> SmartFolderHistoryHost {
       .init(service: service, scope: scope, url: sidecarURL)
     }
 
-    @MainActor func history() -> RecipeOrganizationHistory {
+    func history() -> RecipeOrganizationHistory {
       .init(repository: CoreDataRecipeOrganizationRepository(modelContainer: container), smartFolders: service)
     }
 
-    @MainActor func loadOutcome(_ token: UndoKit.HistoryToken) async -> HistoryTypedOutcome<SmartFolderHistoryEffect> {
+    func loadOutcome(_ token: UndoKit.HistoryToken) async -> HistoryTypedOutcome<SmartFolderHistoryEffect> {
       let reopened = host()
       do { _ = try reopened.operation() } catch { return .unresolved }
       return await reopened.outcome(for: token)

@@ -25,7 +25,7 @@ Use `Examples/Companion` as an executable example, never against a real store.
   `KitchenMemorySchema`. The host supplies signing, entitlements, owner admission
   and the intended synchronization policy. No schema initializer ships here.
 - `Tests/` owns the unhosted XCTest suite, HTML fixtures and property-test seeds.
-  Kitchen Memory also runs these tests in its local coverage and Cloud plans.
+  Kitchen Memory runs these tests for local coverage and during Cloud checkout.
 
 Changes to model versions, owner isolation, publication evidence, retry semantics
 and accepted content require matching tests. Preserve the MIT license and the

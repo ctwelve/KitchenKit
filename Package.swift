@@ -34,7 +34,6 @@ let package = Package(
       ],
       path: ".",
       exclude: ["Libraries", "Tests", "Examples", "LICENSE", "README.md"],
-      sources: ["Interface", "Modules"],
       resources: [.process("Resources")],
       swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
     ),
