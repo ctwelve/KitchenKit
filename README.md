@@ -30,3 +30,18 @@ Use `Examples/Companion` as an executable example, never against a real store.
 Changes to model versions, owner isolation, publication evidence, retry semantics
 and accepted content require matching tests. Preserve the MIT license and the
 notices for each dependency when distributing a host.
+
+## When to split a module
+
+For every proposed split, name the misuse it prevents, the rule you can test
+through its interface and the decisions callers can stop making. For example,
+[KitchenDocuments](Libraries/KitchenDocuments/Interface/BoundedJSONLDDocument.swift)
+checks JSON-LD structure without access to Kitchen data. The
+[import tests](Tests/Import/SchemaOrgRecipeImporterTests.swift) verify that a
+valid document exceeding the configured depth produces a diagnostic and no
+Recipe candidates. Hosts can rely on this check without maintaining a scanner.
+
+Use a private target when Swift can enforce a useful dependency or access
+rule. Check permitted use and forbidden access. Keep the work with one owner
+if separating it would expose transaction state or force callers to repeat
+the same checks. Preserve the single `import KitchenKit` entry point.
