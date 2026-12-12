@@ -12,7 +12,7 @@ let package = Package(
   dependencies: [
     .package(url: "https://github.com/apple/swift-algorithms", exact: "1.2.1"),
     .package(url: "https://github.com/apple/swift-collections", exact: "1.7.0"),
-    .package(url: "https://github.com/Folio-Suite/UndoKit", exact: "0.2.2")
+    .package(url: "https://github.com/Folio-Suite/UndoKit", .upToNextMinor(from: "1.0.0"))
   ],
   targets: [
     .target(
@@ -45,7 +45,8 @@ let package = Package(
         .product(name: "UndoKit", package: "UndoKit")
       ],
       path: "Tests",
-      resources: [.process("Import/Fixtures"), .process("Support/PropertyTestSeeds.json")]
+      resources: [.process("Import/Fixtures"), .process("Support/PropertyTestSeeds.json"),
+                  .copy("Support/HistoryV1")]
     )
   ]
 )

@@ -107,9 +107,12 @@ public final class RecipeOrganizationHistory {
     if let planningOperation { operations.append(planningOperation.erased) }
     if let smartOperation { operations.append(smartOperation.erased) }
     let existing = hasRetainedHistory(at: historyURL, pending: [draftURL, smartURL, planningURL, host.pendingURL])
-    let session = await sessions.open(configuration: HistorySessionConfiguration(historyURL: historyURL,
-      scope: scope.identity, workingIdentity: scope.workingIdentity, mode: existing ? .existing : .create,
-      limits: HistoryLimits(maxUndoGroups: 100)), lease: host, operations: operations)
+    let store = SceneHistoryStore(source: historyURL, scope: scope, admission: ownerAdmission)
+    let session = try await store.open(existing: existing) { url, mode in
+      await sessions.open(configuration: HistorySessionConfiguration(historyURL: url,
+        scope: scope.identity, workingIdentity: scope.workingIdentity, mode: mode,
+        limits: HistoryLimits(maxUndoGroups: 100)), lease: host, operations: operations)
+    }
     self.draftOperation = draftOperation
     self.draftHost = draftHost
     self.planningHost = planningHost
@@ -123,6 +126,7 @@ public final class RecipeOrganizationHistory {
       do {
         _ = try await finishSessionDispositionBoundary()
         _ = try await invalidateInterference()
+        try store.confirm(session)
         await draftHost?.maintainMedia(in: session)
       } catch {
         await close()

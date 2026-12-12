@@ -29,7 +29,7 @@ extension RecipeOrganizationHistory {
     switch result {
     case .accepted, .rejected:
       try host.clearSessionDispositionBoundary()
-    case .unexecuted, .failed, .unresolved:
+    case .noChange, .unexecuted, .failed, .unresolved:
       break
     }
     return result
