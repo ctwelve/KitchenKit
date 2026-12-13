@@ -120,6 +120,7 @@ struct NoSamples: SampleRecipeProviding {
     guard history.sessions.count == 1, history.sessionIDsByRecipe[recipe.id] == [id] else {
       throw CocoaError(.fileReadCorruptFile)
     }
+    try verifyKitchenIsolation(beside: file, creating: first)
     print(first ? "FIRST" : "REOPEN", recipe.revision.title, recipe.id, id, history.sessions.count)
   }
 }

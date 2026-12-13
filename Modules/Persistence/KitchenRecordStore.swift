@@ -39,6 +39,12 @@ final class KitchenRecordStore {
   }
 
   func upsert(_ kitchen: Kitchen) throws {
+    if context.persistentStoreCoordinator?.hasIndependentKitchen == true {
+      guard let owner = kitchen.ownerID,
+            try kitchens().allSatisfy({ $0.id == kitchen.id && $0.ownerID == owner }) else {
+        throw KitchenMemorySchemaError.independentKitchenMismatch
+      }
+    }
     let identifier = kitchen.id.rawValue
     let descriptor = KitchenRecord.request(predicate: NSPredicate(format: "id == %@", identifier as NSUUID))
     if let record = try context.fetch(descriptor).first {
