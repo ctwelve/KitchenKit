@@ -51,6 +51,12 @@ public struct PreparedKitchen: Equatable, Sendable {
   }
 }
 
+/// A store dedicated to one independent Kitchen cannot supply the personal library.
+@MainActor
+protocol PersonalKitchenBootstrapChecking {
+  func checkPersonalKitchenScope() throws
+}
+
 /// Creates the first empty Kitchen without treating absence of recipes as permission.
 @MainActor
 public struct KitchenBootstrapService {
@@ -94,6 +100,8 @@ public struct KitchenBootstrapService {
       try repository.convergeKitchens(into: personalKitchen, ownedBy: ownerID)
       return PreparedKitchen(kitchen: personalKitchen, wasCreated: wasCreated)
     }
+    // Without an owner there is no convergence write to reject a misrouted store.
+    try (repository as? any PersonalKitchenBootstrapChecking)?.checkPersonalKitchenScope()
     if let personalKitchen = try repository.kitchen(id: Self.personalKitchenID) {
       return PreparedKitchen(kitchen: personalKitchen, wasCreated: false)
     }

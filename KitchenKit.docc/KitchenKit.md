@@ -55,11 +55,26 @@ import KitchenKit
 For a durable example, run `Examples/verify-client.sh`. It imports supplied
 JSON-LD, publishes one delivery, pins a Planned Cook and starts a separate
 Session. A second process retries those identities against the same store.
+The client also verifies three isolated Kitchens across both launches.
 
 Omit the URL importer from ``RecipeLibrary`` when a client needs no web
 retrieval. Attempts to fetch then throw `CocoaError.featureUnsupported`.
 Supplied documents, accepted Revisions, provenance and recovery remain available.
 Pass ``RecipeImportService`` to enable the built-in retrieval policy.
+
+### Open an independent local Kitchen
+
+Use one file per independent Kitchen. After verifying eligibility, the host
+supplies a Kitchen with an owner and a fresh file URL in an existing directory
+to ``KitchenMemorySchema/createIndependentKitchen(_:at:)``. On refresh or
+relaunch, use ``KitchenMemorySchema/openIndependentKitchen(at:id:ownerID:)``
+with the expected Kitchen and owner identities. Reuse the returned container
+for all repositories in that Kitchen. Keep the location with the same account.
+
+The independent store rejects personal bootstrap, a change of owner and a
+second Kitchen. A missing or mismatched store must be resolved explicitly.
+These operations only open local data. The host remains responsible for
+account verification. No shared CloudKit access is established.
 
 ### Editing a Recipe
 

@@ -20,6 +20,8 @@ public enum KitchenMemorySchemaError: Error, Equatable {
   case cloudRequiresDefaultStore
   /// The framework is missing its compiled model or the model could not be decoded.
   case modelUnavailable
+  /// An independent store must contain only its designated Kitchen and owner.
+  case independentKitchenMismatch
 }
 
 /// The app, repositories and schema administrator share this versioned model.
@@ -59,9 +61,17 @@ public enum KitchenMemorySchema {
     storeURL: URL? = nil,
     synchronization: KitchenMemoryStoreSynchronization = .localOnly
   ) throws -> NSPersistentCloudKitContainer {
-    try loadContainer(description: makeConfiguration(
+    let container = try loadContainer(description: makeConfiguration(
       inMemory: inMemory, storeURL: storeURL, synchronization: synchronization
     ))
+    guard !container.persistentStoreCoordinator.hasIndependentKitchen else {
+      throw KitchenMemorySchemaError.independentKitchenMismatch
+    }
+    return container
+  }
+
+  static var defaultStoreURL: URL {
+    NSPersistentContainer.defaultDirectoryURL().appendingPathComponent("KitchenMemory.sqlite")
   }
 
   static func makeConfiguration(
@@ -74,8 +84,7 @@ public enum KitchenMemorySchema {
     if inMemory {
       description.type = NSInMemoryStoreType
     } else {
-      description.url = storeURL ?? NSPersistentContainer.defaultDirectoryURL()
-        .appendingPathComponent("KitchenMemory.sqlite")
+      description.url = storeURL ?? defaultStoreURL
       description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
       description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
     }

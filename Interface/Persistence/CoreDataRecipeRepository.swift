@@ -110,6 +110,7 @@ public final class CoreDataRecipeRepository: RecipeRepository, RecipeLibraryRead
     into kitchen: Kitchen,
     ownedBy ownerID: KitchenOwner.ID
   ) throws {
+    try checkPersonalKitchenScope()
     try performIsolatedWrite { writer in
       try writer.kitchenRecords.convergeKitchenRecords(into: kitchen, ownedBy: ownerID)
     }
