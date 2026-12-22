@@ -28,12 +28,13 @@ func check(_ condition: Bool, _ reason: String) throws {
     let args = CommandLine.arguments
     guard Bundle.main.bundleIdentifier == "net.ctwelve.dev.KitchenMemory",
           args.count == 4, let id = UUID(uuidString: args[1]),
-          ["stage", "recover", "confirm", "clean"].contains(args[2]),
-          ["normal", "personal", "shared"].contains(args[3]) else {
+          ["normal", "personal", "shared", "roundtrip"].contains(args[3]) else {
       throw Failure(reason: "Expected Development host, disposable UUID, phase and interruption case")
     }
     let root = FileManager.default.temporaryDirectory.appending(path: "KitchenSyncRestart-\(id.uuidString)")
     let phase = args[2]
+    let roundTrip = args[3] == "roundtrip"
+    try check(roundTrip || ["stage", "recover", "confirm", "clean"].contains(phase), "Unknown restart phase")
     let marker = root.appending(path: "trial")
     if phase == "stage" {
       try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
@@ -47,6 +48,10 @@ func check(_ condition: Bool, _ reason: String) throws {
     }
 
     let container = CKContainer(identifier: "iCloud.net.ctwelve.dev.KitchenMemory")
+    if roundTrip {
+      try await PersonalTrial(root: root, id: id).run(phase, container: container)
+      return
+    }
     let interrupted = Database(rawValue: args[3])
     // The non-interrupted scope must checkpoint successfully before the fault.
     let order: [Database] = interrupted == .personal ? [.shared, .personal] : [.personal, .shared]

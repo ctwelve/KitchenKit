@@ -4,20 +4,27 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 if [[ $# != 2 ]]; then
-  echo "Usage: bash verify.sh <KitchenMemory checkout> <Develop/KitchenMemory.app>" >&2
+  echo "Usage: bash verify.sh <KitchenMemory checkout> <Develop/KitchenMemory.app or Mac .provisionprofile>" >&2
   exit 2
 fi
 
 here=$(cd "$(dirname "$0")" && pwd)
 tools="$1/Tools/SessionCloudKitAcceptance"
 entitlements="$tools/SessionCloudKitAcceptance.entitlements"
-profile="$2/Contents/embedded.provisionprofile"
-test "$(plutil -extract CFBundleIdentifier raw "$2/Contents/Info.plist")" = net.ctwelve.dev.KitchenMemory
+if [[ "$2" == *.provisionprofile ]]; then
+  profile="$2"
+else
+  profile="$2/Contents/embedded.provisionprofile"
+  test "$(plutil -extract CFBundleIdentifier raw "$2/Contents/Info.plist")" = net.ctwelve.dev.KitchenMemory
+fi
 test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.icloud-container-environment' "$entitlements")" = Development
+test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.icloud-container-identifiers:0' "$entitlements")" = iCloud.net.ctwelve.dev.KitchenMemory
 test "$(plutil -extract LSBackgroundOnly raw "$tools/Info.plist")" = true
 test -f "$profile"
+security cms -D -i "$profile" | plutil -extract Entitlements xml1 -o - - |
+  grep -F '<string>FT9KDL728H.net.ctwelve.dev.KitchenMemory</string>' >/dev/null
 
-# Link the checkout under test. The Develop app supplies only its profile.
+# Link the checkout under test. A Develop app, when supplied, contributes only its profile.
 build=(swift build --package-path "$here" --disable-automatic-resolution
        --scratch-path "${RESTART_BUILD:-$here/.build}"
        -Xlinker -rpath -Xlinker '@executable_path/../Frameworks')
@@ -43,7 +50,7 @@ mkdir -p "$contents"/{MacOS,Frameworks,Resources}
 cp "$tools/Info.plist" "$contents/Info.plist"
 plutil -replace CFBundleExecutable -string KitchenSyncRestart "$contents/Info.plist"
 plutil -replace CFBundleName -string "Kitchen Sync Restart" "$contents/Info.plist"
-cp "$profile" "$contents/"
+cp "$profile" "$contents/embedded.provisionprofile"
 cp "$bin/KitchenSyncRestart" "$host"
 for name in KitchenKit UndoKit; do
   library="lib$name.dylib"
@@ -72,3 +79,11 @@ for trial in normal personal shared; do
   id=
 done
 echo "Restart checks passed. No fetchChanges or sendChanges requested."
+
+trial=roundtrip
+id=$(uuidgen)
+for phase in stage edit receive offline isolated reconnect confirm reopen clean; do
+  "$host" "$id" "$phase" "$trial"
+done
+id=
+echo "Personal round trip passed using a local relay. No CloudKit delivery measured."

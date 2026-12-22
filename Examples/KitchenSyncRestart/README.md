@@ -6,13 +6,18 @@ has its own local Core Data store. Both Kitchens deliberately have the same
 default ID and different owners. The executable lives outside KitchenKit's
 library and the app targets.
 
+The same command also runs the [local rehearsal for KitchenMemory #355](PersonalSync.md).
+It passes archived batches between two independent stores on one Mac.
+
 ## Repeat the signed trial
 
 Use Xcode 27 on a Mac with a local Apple Development identity and a matching
 Kitchen Memory Development profile. From this directory, set `KM` to a
 KitchenMemory checkout. A checkout with the signing fixtures at `240506e`
 works. If a signed Develop build is already available, pass its app path
-as the second argument to the last command and skip the build.
+as the second argument to the last command and skip the build. An installed
+Mac Development profile also works directly with
+`bash verify.sh "$KM" "/path/to/profile.provisionprofile"`.
 
 ```bash
 export KM=/path/to/KitchenMemory

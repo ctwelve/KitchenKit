@@ -9,6 +9,7 @@ import KitchenKit
 
 // This probe only produces batches. It never invokes sendChanges or fetchChanges.
 @MainActor final class SaveQueue: CKSyncEngineDelegate {
+  static let recordType = "RestartRecipeSave"
   let local: LocalSave
   private let checkpoint: URL
   private var verified = false
@@ -53,22 +54,46 @@ import KitchenKit
     let existing = engine.state.pendingRecordZoneChanges
     if existing == [change] { return }
     try check(existing.isEmpty, "Unexpected pending record")
+    try await enqueue(engine, interruptNextWrite: interruptNextWrite)
+  }
+
+  // Only a previously opened personal store participates in the offline trial.
+  // Recording local work must not grant the delegate permission to send it.
+  func stageOffline(_ engine: CKSyncEngine) async throws {
+    try check(!stopped && !verified && local.pending.database == .personal &&
+              engine.state.pendingRecordZoneChanges.isEmpty, "Invalid offline queue")
+    try await enqueue(engine, interruptNextWrite: false)
+  }
+
+  private func enqueue(_ engine: CKSyncEngine, interruptNextWrite: Bool) async throws {
     let previous = writes
     interrupt = interruptNextWrite
     engine.state.add(pendingRecordZoneChanges: [change])
+    try await waitForCheckpoint(after: previous)
+    try check(engine.state.pendingRecordZoneChanges == [change], "Pending Save was not queued exactly once")
+  }
+
+  // The personal trial simulates receipt by its file relay only.
+  func acknowledgeRelay(_ engine: CKSyncEngine) async throws {
+    let previous = writes
+    engine.state.remove(pendingRecordZoneChanges: [change])
+    try await waitForCheckpoint(after: previous)
+    try check(engine.state.pendingRecordZoneChanges.isEmpty, "Relay acknowledgement left pending work")
+  }
+
+  private func waitForCheckpoint(after previous: Int) async throws {
     for _ in 0..<200 {
       if stopped || writes > previous { break }
       try await Task.sleep(for: .milliseconds(25))
     }
     try check(!stopped && writes > previous, "No usable state update")
-    try check(engine.state.pendingRecordZoneChanges == [change], "Pending Save was not queued exactly once")
   }
 
   func batch(_ changes: [CKSyncEngine.PendingRecordZoneChange],
              scope: CKSyncEngine.SendChangesOptions.Scope = .all) async -> CKSyncEngine.RecordZoneChangeBatch? {
     guard !stopped, verified, changes == [change], scope.contains(change) else { return nil }
     let version = generation
-    let record = CKRecord(recordType: "RestartRecipeSave", recordID: local.recordID)
+    let record = CKRecord(recordType: Self.recordType, recordID: local.recordID)
     record["payload"] = local.payload as NSData
     let result = await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: changes) { id in
       id == record.recordID ? record : nil
