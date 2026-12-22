@@ -50,16 +50,16 @@ separately interrupt the first engine checkpoint.
 
 ## Development schema comparison
 
-A read-only export on 2026-12-22 UTC contained 23 Core Data record types
-and `Users`. To repeat the metadata check with an authorized management token
-already configured, run the following outside the signed host.
+Before the #355 addition, the Development export contained 23 Core Data
+record types and `Users`. To inspect the new type, run this command outside
+the host with an authorized management token already configured.
 
 ```bash
 BUILD=$(mktemp -d /private/tmp/KitchenSchema.XXXXXXXX)
 xcrun cktool export-schema --team-id FT9KDL728H \
   --container-id iCloud.net.ctwelve.dev.KitchenMemory --environment development \
   --output-file "$BUILD/development.ckdb"
-grep 'RECORD TYPE' "$BUILD/development.ckdb"
+grep -A8 'RECORD TYPE RestartRecipeSave ' "$BUILD/development.ckdb"
 ```
 
 | Rehearsal value | Existing Development representation |
@@ -68,18 +68,33 @@ grep 'RECORD TYPE' "$BUILD/development.ckdb"
 | Recipe content | `CD_RecipeRecord`, `CD_RecipeRevisionRecord` and related rows carry identity and authored content. |
 | Save and parent set | `CD_RecipeSaveRecord` carries ancestry, a manifest and a digest. It has no field for a complete Recipe command. |
 | Selection | `CD_RecipeSelectionRecord` separately names the chosen Revision and observed frontier. |
-| Local relay | `RestartRecipeSave.payload` holds the whole synthetic command and its context. Both that type and the local `PrivateMarker` control are absent from the export. |
+| Local relay | `RestartRecipeSave.payload` holds the whole synthetic command and its context. The Development schema now contains this field. The `PrivateMarker` control stays local. |
 
-**Stop before live writes.** Keep the existing [Core Data record meanings](https://developer.apple.com/documentation/coredata/reading-cloudkit-records-for-core-data)
-and app mirroring intact. A custom zone alone does not supply the missing
-record definitions. The local fixture names and payloads are experimental.
-No schema change is authorized by #355.
+### Verified Development addition on 2026-12-22 UTC
 
-Before a live exercise, agree on a separate direct record representation and
-verify the required definitions in Development. Obtain specific approval for
-a disposable zone, synthetic records, an unrelated control and cleanup on
-two devices signed into the same account. Verify the owner independently on
-both devices. Record actual send results, the receiving device's fetched
-history, return edit, disconnect and reconnect, unchanged control, local-only
-isolation and cleanup. Keep [two-account sharing](https://github.com/ctwelve/KitchenMemory/issues/348)
+The maintainer authorized one #355 schema addition in the Development
+environment of `iCloud.net.ctwelve.dev.KitchenMemory`. The record type matches
+[the batch builder](Sources/SaveQueue.swift) at `9582cd0`. Its sole application
+field is `payload BYTES`. The rehearsal uses the Save UUID as the record name
+and the Kitchen UUID as the zone name. No field index or public database grant
+was added.
+
+With Xcode 27.3 (27C47) and cktool 1.0.23001, the full candidate passed
+validation. A second export matched the baseline immediately before import.
+Removing the new definition from the post-import export reproduced the
+original file byte for byte. All 24 prior definitions, including the
+[Core Data record types](https://developer.apple.com/documentation/coredata/reading-cloudkit-records-for-core-data),
+were unchanged. The new total is 25.
+
+### Remaining live exercise
+
+Only schema metadata changed. No records or zones were created, no devices
+were tested and Production was untouched. The signed host still uses the
+local relay. Before a live run, arrange a separately authorized two-device
+Development test with a disposable zone, synthetic records, an unrelated
+control and cleanup. Keep the control within the approved schema. Verify
+the owner independently on both devices. Record actual send results, the
+receiving device's fetched history, return edit, disconnect and reconnect,
+unchanged control, local-only isolation and cleanup.
+Keep [two-account sharing](https://github.com/ctwelve/KitchenMemory/issues/348)
 separate.
