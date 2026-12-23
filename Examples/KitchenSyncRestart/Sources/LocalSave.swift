@@ -7,16 +7,16 @@ import CryptoKit
 import Foundation
 import KitchenKit
 
+struct Failure: Error { let reason: String }
+func check(_ condition: Bool, _ reason: String) throws {
+  if !condition { throw Failure(reason: reason) }
+}
+
 enum Database: String, Codable {
   case personal, shared
 
   var owner: KitchenOwner.ID { .init(rawValue: self == .personal ? "Cook" : "Host") }
   var title: String { self == .personal ? "Orange cake" : "Ginger soup" }
-  @MainActor var zone: CKRecordZone.ID {
-    // Deliberately collide on the default Kitchen ID across the two owners.
-    .init(zoneName: KitchenBootstrapService.personalKitchenID.rawValue.uuidString,
-          ownerName: self == .personal ? CKCurrentUserDefaultName : owner.rawValue)
-  }
 }
 
 // An injected verification result. No cached role grants permission after relaunch.
@@ -28,12 +28,20 @@ struct Grant: Equatable {
   var role: Role
 }
 
-struct PendingSave: Codable {
+struct PendingSave: Codable, Equatable {
   let database: Database
   let actor: String
   let kitchen: Kitchen
   let command: RecipeSaveCommand
 
+  var recordID: CKRecord.ID {
+    let zone = CKRecordZone.ID(zoneName: kitchen.id.rawValue.uuidString,
+      ownerName: database == .personal ? CKCurrentUserDefaultName : database.owner.rawValue)
+    return CKRecord.ID(recordName: command.id.rawValue.uuidString, zoneID: zone)
+  }
+}
+
+extension PendingSave {
   @MainActor init(_ database: Database) {
     self.database = database
     actor = "Cook"
@@ -56,10 +64,10 @@ struct PendingSave: Codable {
   let repository: CoreDataRecipeRepository
   let directory: URL
 
-  var recordID: CKRecord.ID {
-    CKRecord.ID(recordName: pending.command.id.rawValue.uuidString, zoneID: pending.database.zone)
-  }
+  var recordID: CKRecord.ID { pending.recordID }
+}
 
+extension LocalSave {
   init(database: Database, root: URL, staging: Bool) throws {
     directory = root.appending(path: database.rawValue)
     let file = directory.appending(path: "pending.json")
