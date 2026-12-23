@@ -24,17 +24,21 @@ final class SceneHistoryMigrationTests: XCTestCase {
 
   private func restore() throws -> CoreDataRecipeOrganizationRepository {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    addTeardownBlock { [directory] in try FileManager.default.removeItem(at: directory) }
     for name in ["History.sqlite", "Kitchen.store"] {
       let fixture = try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "lzfse", subdirectory: "HistoryV1"))
       let bytes = try NSData(contentsOf: fixture).decompressed(using: .lzfse)
       try bytes.write(to: directory.appendingPathComponent(name), options: .atomic)
     }
     let container = try KitchenMemorySchema.makeContainer(storeURL: directory.appendingPathComponent("Kitchen.store"))
+    // XCTest runs teardown blocks in reverse order. Detach SQLite before removing its files.
+    addTeardownBlock { [coordinator = container.persistentStoreCoordinator] in
+      for store in coordinator.persistentStores { try coordinator.remove(store) }
+    }
     return CoreDataRecipeOrganizationRepository(modelContainer: container)
   }
 
   func testV1MigrationPreservesTheAcceptedMoveAndReopensTheSameTimeline() async throws {
-    defer { try? FileManager.default.removeItem(at: directory) }
     let repository = try restore()
     let history = RecipeOrganizationHistory(repository: repository)
     let original = try Data(contentsOf: source)
@@ -55,7 +59,6 @@ final class SceneHistoryMigrationTests: XCTestCase {
   }
 
   func testMigratedTimelineKeepsTheOriginalPendingDeliveryLocation() async throws {
-    defer { try? FileManager.default.removeItem(at: directory) }
     let repository = ControlledHistoryRepository(try restore())
     let history = RecipeOrganizationHistory(repository: repository)
     try await history.open(scope: scope, historyURL: source)
@@ -76,7 +79,6 @@ final class SceneHistoryMigrationTests: XCTestCase {
   }
 
   func testRetryAfterRetirementAndMissingActiveStoreNeverCreateAnEmptyTimeline() async throws {
-    defer { try? FileManager.default.removeItem(at: directory) }
     let history = RecipeOrganizationHistory(repository: try restore())
     try await HistoryStore.migrate(from: source, to: destination, workingIdentity: scope.workingIdentity)
     try await history.open(scope: scope, historyURL: source)
@@ -91,7 +93,6 @@ final class SceneHistoryMigrationTests: XCTestCase {
   }
 
   func testRefusedAdmissionAndUnrelatedDestinationPreserveSource() async throws {
-    defer { try? FileManager.default.removeItem(at: directory) }
     let repository = try restore()
     let original = try Data(contentsOf: source)
     let refused = RecipeOrganizationHistory(repository: repository,
@@ -114,7 +115,6 @@ final class SceneHistoryMigrationTests: XCTestCase {
   }
 
   func testMismatchedActivationMarkerBlocksOpening() async throws {
-    defer { try? FileManager.default.removeItem(at: directory) }
     let history = RecipeOrganizationHistory(repository: try restore())
     try Data("another scene".utf8).write(to: marker)
     do {
