@@ -7,6 +7,11 @@ import CryptoKit
 import Foundation
 import KitchenKit
 
+struct Failure: Error { let reason: String }
+func check(_ condition: Bool, _ reason: String) throws {
+  if !condition { throw Failure(reason: reason) }
+}
+
 enum Database: String, Codable {
   case personal, shared
 

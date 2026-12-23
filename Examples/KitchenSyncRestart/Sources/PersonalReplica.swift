@@ -11,12 +11,15 @@ import KitchenKit
 @MainActor struct PersonalReplica {
   enum AdmissionError: Error { case misrouted, changedReplay }
   let kitchen: Kitchen
+  private let owner: KitchenOwner.ID
   let directory: URL
   let repository: CoreDataRecipeRepository
   private(set) var history: [PendingSave] = []
   private var journal: URL { directory.appending(path: "history.json") }
 
   init(_ kitchen: Kitchen, at directory: URL, create: Bool) throws {
+    guard let owner = kitchen.ownerID else { throw AdmissionError.misrouted }
+    self.owner = owner
     self.kitchen = kitchen
     self.directory = directory
     let store = directory.appending(path: "Kitchen.sqlite")
@@ -26,11 +29,12 @@ import KitchenKit
       repository = CoreDataRecipeRepository(modelContainer: container)
     } else {
       let container = try KitchenMemorySchema.openIndependentKitchen(
-        at: store, id: kitchen.id, ownerID: Database.personal.owner)
+        at: store, id: kitchen.id, ownerID: owner)
       repository = CoreDataRecipeRepository(modelContainer: container)
       history = try JSONDecoder().decode([PendingSave].self, from: Data(contentsOf: journal))
     }
     try verify()
+    if create { try JSONEncoder().encode(history).write(to: journal, options: .withoutOverwriting) }
   }
 
   mutating func author(_ title: String, recipeID: Recipe.ID) throws {
@@ -43,7 +47,7 @@ import KitchenKit
       revision: revision, parentRevisionIDs: prior.map { [$0.revision.id] } ?? [],
       selection: RecipeSelectionCommand(kitchenID: kitchen.id, recipeID: recipeID,
                                        selectedRevisionID: revision.id, observedSelectionIDs: heads))
-    try accept(PendingSave(database: .personal, actor: "Cook", kitchen: kitchen, command: command))
+    try accept(PendingSave(database: .personal, actor: owner.rawValue, kitchen: kitchen, command: command))
   }
 
   // Reject misrouted input before asking KitchenKit to accept any evidence.
@@ -51,7 +55,7 @@ import KitchenKit
     guard record.recordType == SaveQueue.recordType, let data = record["payload"] as? Data,
           let save = try? JSONDecoder().decode(PendingSave.self, from: data),
           record.recordID == save.recordID, save.database == .personal,
-          save.kitchen == kitchen, save.actor == Database.personal.owner.rawValue,
+          save.kitchen == kitchen, save.actor == owner.rawValue,
           save.command.recipe.kitchenID == kitchen.id else {
       throw AdmissionError.misrouted
     }
@@ -74,7 +78,7 @@ import KitchenKit
   private func validate(_ save: PendingSave, after prior: RecipeSaveCommand?) throws {
     let command = save.command
     try check(save.kitchen == kitchen && save.database == .personal &&
-              save.actor == Database.personal.owner.rawValue && command.recipe.kitchenID == kitchen.id,
+              save.actor == owner.rawValue && command.recipe.kitchenID == kitchen.id,
               "Unexpected owner or Kitchen")
     try check(prior == nil || command.recipe.id == prior?.recipe.id, "Changed Recipe identity")
     try check(command.revision.revisionNumber == (prior?.revision.revisionNumber ?? 0) + 1,
