@@ -8,6 +8,8 @@ library and the app targets.
 
 The same command also runs the [local rehearsal for KitchenMemory #355](PersonalSync.md).
 It passes archived batches between two independent stores on one Mac.
+For the separately signed Mac and iPhone host and measured service results,
+see the [Development trial](LiveTrial.md).
 
 ## Repeat the signed trial
 

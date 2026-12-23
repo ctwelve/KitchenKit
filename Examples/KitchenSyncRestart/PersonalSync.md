@@ -2,7 +2,7 @@
 
 [KitchenMemory #355](https://github.com/ctwelve/KitchenMemory/issues/355)
 requires two devices on one Development account. This signed Mac rehearsal
-covers the local part of that trial. **Live delivery remains unverified.**
+covers the local part of that trial. The separate [live trial](LiveTrial.md) records measured CloudKit delivery.
 
 Run the [signed restart command](README.md#repeat-the-signed-trial). It runs
 both experiments in a background-only host. Every phase starts a new process.
@@ -86,11 +86,11 @@ original file byte for byte. All 24 prior definitions, including the
 [Core Data record types](https://developer.apple.com/documentation/coredata/reading-cloudkit-records-for-core-data),
 were unchanged. The new total is 25.
 
-### Remaining live exercise
+### Handoff to the live exercise
 
-Only schema metadata changed. No records or zones were created, no devices
-were tested and Production was untouched. The signed host still uses the
-local relay. Before a live run, arrange a separately authorized two-device
+During the schema change only metadata changed. No records or zones were created,
+no devices were tested and Production was untouched. This rehearsal continues
+to use the local relay. Before a live run, arrange a separately authorized two-device
 Development test with a disposable zone, synthetic records, an unrelated
 control and cleanup. Keep the control within the approved schema. Verify
 the owner independently on both devices. Record actual send results, the
