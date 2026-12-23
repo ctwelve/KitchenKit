@@ -1,5 +1,5 @@
 {
-  "originHash" : "888b15e4980b0b6e72deb5c856f60d99844a7e214aaa60f448bf78a535f7a2ad",
+  "originHash" : "11b9088701a1ddb586c028031f34f4d5b79fc634c8018fd8a5eb80e4136a1ab5",
   "pins" : [
     {
       "identity" : "swift-algorithms",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Folio-Suite/UndoKit",
       "state" : {
-        "revision" : "9d04950fb314846e701890ac3095d28056820918",
-        "version" : "0.2.2"
+        "revision" : "b3bddbc8d85917e862b01da6b2560d8a6fc3d0ed",
+        "version" : "1.1.0"
       }
     }
   ],

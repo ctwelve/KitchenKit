@@ -49,7 +49,8 @@ for name in KitchenKit UndoKit; do
   library="lib$name.dylib"
   cp "$bin/$library" "$contents/Frameworks/"
   codesign --force --sign "$identity" --timestamp=none "$contents/Frameworks/$library"
-  bundle="${name}_$name.bundle"
+done
+for bundle in KitchenKit_KitchenKit.bundle UndoKit_UndoKitPersistence.bundle; do
   ditto "$bin/$bundle" "$contents/Resources/$bundle"
 done
 codesign --force --sign "$identity" --timestamp=none --entitlements "$entitlements" "$app"
