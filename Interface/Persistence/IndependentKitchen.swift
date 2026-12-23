@@ -13,6 +13,15 @@ extension NSPersistentStoreCoordinator {
   var hasIndependentKitchen: Bool {
     persistentStores.contains { metadata(for: $0)[independentKitchenKey] != nil }
   }
+
+  func markIndependentKitchen() throws {
+    guard let store = persistentStores.first else {
+      throw KitchenMemorySchemaError.independentKitchenMismatch
+    }
+    var values = metadata(for: store)
+    values[independentKitchenKey] = true
+    setMetadata(values, for: store)
+  }
 }
 
 extension CoreDataRecipeRepository: PersonalKitchenBootstrapChecking {
@@ -38,13 +47,7 @@ extension KitchenMemorySchema {
     // mark a store another host has already opened as its own.
     try Data().write(to: storeURL, options: .withoutOverwriting)
     let container = try makeContainer(storeURL: storeURL)
-    let coordinator = container.persistentStoreCoordinator
-    guard let store = coordinator.persistentStores.first else {
-      throw KitchenMemorySchemaError.independentKitchenMismatch
-    }
-    var metadata = coordinator.metadata(for: store)
-    metadata[independentKitchenKey] = true
-    coordinator.setMetadata(metadata, for: store)
+    try container.persistentStoreCoordinator.markIndependentKitchen()
     try CoreDataRecipeRepository(modelContainer: container).create(kitchen, with: [])
     return container
   }

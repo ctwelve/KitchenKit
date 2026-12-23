@@ -4,13 +4,21 @@
 
 import CoreData
 import Foundation
-import KitchenKit
+@testable import KitchenKit
 import XCTest
 
 @MainActor
 final class IndependentKitchenTests: XCTestCase {
   private let owner = KitchenOwner.ID(rawValue: "Ana")
   private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+
+  func testIndependentKitchenRequiresAnAttachedStoreBeforeMarkingOwnership() throws {
+    let coordinator = NSPersistentStoreCoordinator(managedObjectModel: try KitchenMemorySchema.loadModel())
+    XCTAssertThrowsError(try coordinator.markIndependentKitchen()) { error in
+      XCTAssertEqual(error as? KitchenMemorySchemaError, .independentKitchenMismatch)
+    }
+    XCTAssertFalse(coordinator.hasIndependentKitchen)
+  }
 
   func testPersonalStartupCannotRehomeAnIndependentKitchenWithTheSameOwner() throws {
     let club = Kitchen(ownerID: owner, name: "Club")

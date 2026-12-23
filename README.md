@@ -4,7 +4,14 @@ KitchenKit is a source Swift package for macOS 27 and iOS 27. Select the dynamic
 library product **KitchenKit** and use `import KitchenKit`. The package declares
 Algorithms, Collections and UndoKit. SwiftPM resolves Numerics through Algorithms.
 A host that uses native UndoKit history or Collections directly declares those
-dependencies too. No application sources or custom header paths are required.
+dependencies too. The UndoKit requirement accepts 1.1.x, starting at 1.1.0.
+No application sources or custom header paths are required.
+
+Keep passing the original scene history URL to `RecipeOrganizationHistory.open`.
+On first open of a V1 history, KitchenKit uses UndoKit’s migration API, retains
+the original in the adjacent `.retired` directory and reopens the converted
+store under the same working identity. Preserve the whole scene directory,
+including the active-store marker and pending delivery files, across restarts.
 
 Read the [DocC tour](KitchenKit.docc/KitchenKit.md) for entry points. Run
 `swift test` with Xcode 27 and `Examples/verify-client.sh` for an ordinary
